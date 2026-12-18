@@ -613,14 +613,22 @@
   // ---------- estado ----------
   const fresh = () => ({
     year: 2027, view: 'year', month: now.getFullYear() === 2027 ? now.getMonth() : 0, tool: 'D',
-    nota: '', centro: '', nombre: '', sustituc: '', grupo: '', fecha: '',
+    nota: '1604- 26,50= 1577,5 H\n1577,5-53=1524 H',
+    centro: 'HOSPITAL CLINICO UNIVERSITARIO DE VALENCIA',
+    nombre: 'SOLIVA HERRAIZ, LUCIA', sustituc: 'SUSTITUCION DE : CRISTINA PLAZA GARCIA',
+    grupo: 'Enfermería', fecha: '21/11/2026 09.55',
     hours: { D: 13, N: 13 }, saldo: DEFAULT_SALDO.slice(), days: seed2027(),
     theme: '', times: { D: '08:00', N: '20:00' }, minRest: 12, alert: { on: false, time: '20:00' }, notes: {},
   });
   let state = fresh();
   try {
     const saved = JSON.parse(localStorage.getItem(STORE));
-    if (saved && typeof saved === 'object') state = Object.assign(fresh(), saved);
+    if (saved && typeof saved === 'object') {
+      const base = fresh();
+      state = Object.assign(base, saved);
+      // versiones previas guardaron estos campos vacíos
+      ['nota', 'centro', 'nombre', 'sustituc', 'grupo', 'fecha'].forEach(f => { if (!saved[f]) state[f] = base[f]; });
+    }
   } catch (_) { /* primera vez o datos corruptos */ }
   // copias automáticas: una al abrir y otra cada 15 min de actividad (máx. 10)
   const readBackups = () => { try { return JSON.parse(localStorage.getItem(BK)) || []; } catch (_) { return []; } };
@@ -691,7 +699,7 @@
   const noteMark = k => (state.notes || {})[k] ? '<i class="nm" aria-hidden="true"></i>' : '';
 
   const prefersDark = () => !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
-  const theme = () => state.theme || (prefersDark() ? 'dark' : 'light');
+  const theme = () => state.theme || 'light';
 
   function whenText(x) {
     const t = Date.now(), diff = Math.round((parseISO(x.k) - parseISO(todayKey)) / 864e5);
